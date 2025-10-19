@@ -59,6 +59,18 @@ font-size: clamp(32px, 6vw, 48px);
 margin-bottom: 15px;
 text-shadow: 0 0 10px #fff;
 letter-spacing: 3px;
+animation: fadeInDown 0.8s ease-out;
+}
+
+@keyframes fadeInDown {
+from {
+opacity: 0;
+transform: translateY(-30px);
+}
+to {
+opacity: 1;
+transform: translateY(0);
+}
 }
 
 .info {
@@ -67,6 +79,7 @@ margin-bottom: 30px;
 line-height: 1.6;
 color: #ccc;
 opacity: 0.9;
+animation: fadeInDown 0.8s ease-out 0.2s backwards;
 }
 
 .track {
@@ -77,6 +90,12 @@ background: rgba(255, 255, 255, 0.05);
 border: 2px solid #fff;
 margin: 30px 0;
 overflow: hidden;
+animation: fadeIn 1s ease-out 0.4s backwards;
+}
+
+@keyframes fadeIn {
+from { opacity: 0; transform: scale(0.95); }
+to { opacity: 1; transform: scale(1); }
 }
 
 .finish-line {
@@ -87,6 +106,12 @@ width: 4px;
 height: 100%;
 background: #888;
 box-shadow: 0 0 20px #888;
+animation: glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+from { box-shadow: 0 0 20px #888; }
+to { box-shadow: 0 0 30px #888, 0 0 40px #666; }
 }
 
 .finish-text {
@@ -108,6 +133,7 @@ transform: translateY(-50%);
 font-size: clamp(30px, 6vw, 40px);
 transition: left 1s ease-out;
 z-index: 10;
+filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
 }
 
 .button-container {
@@ -115,6 +141,7 @@ display: flex;
 gap: 15px;
 justify-content: center;
 flex-wrap: wrap;
+animation: fadeIn 1s ease-out 0.6s backwards;
 }
 
 .button {
@@ -135,6 +162,7 @@ border: none;
 overflow: hidden;
 outline-offset: 4px;
 letter-spacing: 2px;
+touch-action: manipulation;
 }
 
 .button:focus {
@@ -163,20 +191,28 @@ transform: rotate(12deg);
 z-index: 10;
 filter: blur(20px);
 transition: all 1s ease-in-out;
+pointer-events: none;
 }
 
 .button:hover .button-shine {
 left: 125%;
 }
 
-.button-border-tl {
+.button-border-tl,
+.button-border-tr,
+.button-border-bl,
+.button-border-br {
 width: 50%;
 filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
 transition: all 0.3s;
 display: block;
+position: absolute;
+pointer-events: none;
+}
+
+.button-border-tl {
 border-left: 2px solid #fff;
 border-top: 2px solid #fff;
-position: absolute;
 height: 20%;
 border-top-left-radius: 8px;
 top: 0;
@@ -184,13 +220,8 @@ left: 0;
 }
 
 .button-border-tr {
-width: 50%;
-filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
-transition: all 0.3s;
-display: block;
 border-right: 2px solid #fff;
 border-top: 2px solid #fff;
-position: absolute;
 height: 60%;
 border-top-right-radius: 8px;
 top: 0;
@@ -202,13 +233,8 @@ height: 90%;
 }
 
 .button-border-bl {
-width: 50%;
-filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
-transition: all 0.3s;
-display: block;
 border-left: 2px solid #fff;
 border-bottom: 2px solid #fff;
-position: absolute;
 height: 60%;
 border-bottom-left-radius: 8px;
 left: 0;
@@ -220,13 +246,8 @@ height: 90%;
 }
 
 .button-border-br {
-width: 50%;
-filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
-transition: all 0.3s;
-display: block;
 border-right: 2px solid #fff;
 border-bottom: 2px solid #fff;
-position: absolute;
 height: 20%;
 border-bottom-right-radius: 8px;
 right: 0;
@@ -255,6 +276,7 @@ grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
 gap: 20px;
 margin-top: 20px;
 font-size: clamp(18px, 2.5vw, 24px);
+animation: fadeIn 1s ease-out 0.8s backwards;
 }
 
 .stat {
@@ -267,6 +289,22 @@ color: #fff;
 text-shadow: 0 0 10px #fff;
 margin-top: 5px;
 word-break: break-word;
+transition: all 0.3s;
+}
+
+.stat-value.updated {
+animation: statUpdate 0.5s ease-out;
+}
+
+@keyframes statUpdate {
+0% { 
+transform: scale(1.3);
+text-shadow: 0 0 20px #fff;
+}
+100% { 
+transform: scale(1);
+text-shadow: 0 0 10px #fff;
+}
 }
 
 .philosophy {
@@ -279,6 +317,7 @@ margin-left: auto;
 margin-right: auto;
 line-height: 1.8;
 padding: 0 10px;
+animation: fadeIn 1s ease-out 1s backwards;
 }
 
 @keyframes flash {
@@ -342,6 +381,16 @@ font-size: 24px;
 .finish-text {
 font-size: 16px;
 right: 5px;
+}
+}
+
+@media (hover: none) and (pointer: coarse) {
+.button:hover .button-shine {
+left: -75%;
+}
+
+.button:active .button-shine {
+left: 125%;
 }
 }
 </style>
@@ -419,7 +468,7 @@ let currentPos = startPos;
 let attempts = 0;
 
 function createStars() {
-const starCount = window.innerWidth < 768 ? 50 : 100;
+const starCount = window.innerWidth < 768 ? 50 : window.innerWidth < 480 ? 30 : 100;
 for(let i = 0; i < starCount; i++) {
 const star = document.createElement('div');
 star.className = 'pixel';
@@ -446,7 +495,11 @@ currentPos += halfMove;
 
 runner.style.left = currentPos + 'px';
 attemptsEl.textContent = attempts;
+attemptsEl.classList.add('updated');
+setTimeout(() => attemptsEl.classList.remove('updated'), 500);
 distanceEl.textContent = formatDistance(attempts);
+distanceEl.classList.add('updated');
+setTimeout(() => distanceEl.classList.remove('updated'), 500);
 
 const percentTraveled = (currentPos - startPos) / totalDistance;
 if(percentTraveled >= threshold && arrivedEl.textContent !== 'NEVER') {

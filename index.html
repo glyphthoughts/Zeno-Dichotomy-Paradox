@@ -1,438 +1,493 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Zeno's Dichotomy Paradox</title>
-    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
-            -moz-user-select: none;
-            -ms-user-select: none;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zeno's Dichotomy Paradox</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+user-select: none;
+-webkit-user-select: none;
+-moz-user-select: none;
+-ms-user-select: none;
+}
 
-        body {
-            background: #000;
-            font-family: 'VT323', monospace;
-            color: #fff;
-            overflow: hidden;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-        }
+body {
+background: #000;
+font-family: 'VT323', monospace;
+color: #fff;
+overflow-x: hidden;
+overflow-y: auto;
+min-height: 100vh;
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+padding: 20px;
+}
 
-        .pixel {
-            position: absolute;
-            width: 3px;
-            height: 3px;
-            background: white;
-            opacity: 0.6;
-            z-index: 1;
-            border-radius: 50%;
-            animation: twinkle 3s infinite alternate;
-        }
+.pixel {
+position: fixed;
+width: 3px;
+height: 3px;
+background: white;
+opacity: 0.6;
+z-index: 1;
+border-radius: 50%;
+animation: twinkle 3s infinite alternate;
+}
 
-        @keyframes twinkle {
-            from {
-                opacity: 0.2;
-                transform: scale(1);
-            }
+@keyframes twinkle {
+from { opacity: 0.2; transform: scale(1); }
+to { opacity: 1; transform: scale(1.5); }
+}
 
-            to {
-                opacity: 1;
-                transform: scale(1.5);
-            }
-        }
+.container {
+z-index: 10;
+text-align: center;
+width: 100%;
+max-width: 900px;
+padding: 10px;
+}
 
-        .container {
-            z-index: 10;
-            text-align: center;
-            width: 90%;
-            max-width: 900px;
-        }
+h1 {
+font-size: clamp(32px, 6vw, 48px);
+margin-bottom: 15px;
+text-shadow: 0 0 10px #fff;
+letter-spacing: 3px;
+}
 
-        h1 {
-            font-size: 48px;
-            margin-bottom: 20px;
-            text-shadow: 0 0 10px #fff;
-            letter-spacing: 3px;
-        }
+.info {
+font-size: clamp(16px, 2.5vw, 20px);
+margin-bottom: 30px;
+line-height: 1.6;
+color: #ccc;
+opacity: 0.9;
+}
 
-        .info {
-            font-size: 20px;
-            margin-bottom: 40px;
-            line-height: 1.6;
-            color: #ccc;
-            opacity: 0.9;
-        }
+.track {
+position: relative;
+width: 100%;
+height: clamp(80px, 15vw, 100px);
+background: rgba(255, 255, 255, 0.05);
+border: 2px solid #fff;
+margin: 30px 0;
+overflow: hidden;
+}
 
-        .track {
-            position: relative;
-            width: 100%;
-            height: 100px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 2px solid #fff;
-            margin: 40px 0;
-            overflow: hidden;
-        }
+.finish-line {
+position: absolute;
+right: 0;
+top: 0;
+width: 4px;
+height: 100%;
+background: #888;
+box-shadow: 0 0 20px #888;
+}
 
-        .finish-line {
-            position: absolute;
-            right: 0;
-            top: 0;
-            width: 4px;
-            height: 100%;
-            background: #888;
-            box-shadow: 0 0 20px #888;
-        }
+.finish-text {
+position: absolute;
+right: 10px;
+top: 50%;
+transform: translateY(-50%);
+font-size: clamp(18px, 3vw, 24px);
+color: #aaa;
+text-shadow: 0 0 10px #888;
+z-index: 5;
+}
 
-        .finish-text {
-            position: absolute;
-            right: 10px;
-            top: 50%;
-            transform: translateY(-50%);
-            font-size: 24px;
-            color: #aaa;
-            text-shadow: 0 0 10px #888;
-            z-index: 5;
-        }
+.runner {
+position: absolute;
+left: 20px;
+top: 50%;
+transform: translateY(-50%);
+font-size: clamp(30px, 6vw, 40px);
+transition: left 1s ease-out;
+z-index: 10;
+}
 
-        .runner {
-            position: absolute;
-            left: 20px;
-            top: 50%;
-            transform: translateY(-50%);
-            font-size: 40px;
-            transition: left 1s ease-out;
-            z-index: 10;
-        }
+.button-container {
+display: flex;
+gap: 15px;
+justify-content: center;
+flex-wrap: wrap;
+}
 
-        .button-container {
-            display: flex;
-            gap: 20px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
+.button {
+position: relative;
+cursor: pointer;
+padding: clamp(15px, 2vw, 20px) clamp(25px, 4vw, 40px);
+text-align: center;
+display: inline-flex;
+justify-content: center;
+font-size: clamp(18px, 2.5vw, 24px);
+text-transform: uppercase;
+color: #fff;
+border-radius: 8px;
+transition: transform 0.3s ease-in-out;
+font-family: 'VT323', monospace;
+background: transparent;
+border: none;
+overflow: hidden;
+outline-offset: 4px;
+letter-spacing: 2px;
+}
 
-        .button {
-            position: relative;
-            cursor: pointer;
-            padding: 20px 40px;
-            text-align: center;
-            display: inline-flex;
-            justify-content: center;
-            font-size: 24px;
-            text-transform: uppercase;
-            color: #fff;
-            border-radius: 8px;
-            transition: transform 0.3s ease-in-out;
-            font-family: 'VT323', monospace;
-            background: transparent;
-            border: none;
-            overflow: hidden;
-            outline-offset: 4px;
-            letter-spacing: 2px;
-        }
+.button:focus {
+outline: 2px solid #fff;
+outline-offset: 4px;
+}
 
-        .button:focus {
-            outline: 2px solid #fff;
-            outline-offset: 4px;
-        }
+.button:active {
+transform: scale(0.95);
+}
 
-        .button-text {
-            position: relative;
-            z-index: 20;
-        }
+.button-text {
+position: relative;
+z-index: 20;
+white-space: nowrap;
+}
 
-        .button-shine {
-            position: absolute;
-            left: -75%;
-            top: 0;
-            height: 100%;
-            width: 50%;
-            background: rgba(255, 255, 255, 0.2);
-            transform: rotate(12deg);
-            z-index: 10;
-            filter: blur(20px);
-            transition: all 1s ease-in-out;
-        }
+.button-shine {
+position: absolute;
+left: -75%;
+top: 0;
+height: 100%;
+width: 50%;
+background: rgba(255, 255, 255, 0.2);
+transform: rotate(12deg);
+z-index: 10;
+filter: blur(20px);
+transition: all 1s ease-in-out;
+}
 
-        .button:hover .button-shine {
-            left: 125%;
-        }
+.button:hover .button-shine {
+left: 125%;
+}
 
-        .button-border-tl {
-            width: 50%;
-            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
-            transition: all 0.3s;
-            display: block;
-            border-left: 2px solid #fff;
-            border-top: 2px solid #fff;
-            position: absolute;
-            height: 20%;
-            border-top-left-radius: 8px;
-            top: 0;
-            left: 0;
-        }
+.button-border-tl {
+width: 50%;
+filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+transition: all 0.3s;
+display: block;
+border-left: 2px solid #fff;
+border-top: 2px solid #fff;
+position: absolute;
+height: 20%;
+border-top-left-radius: 8px;
+top: 0;
+left: 0;
+}
 
-        .button-border-tr {
-            width: 50%;
-            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
-            transition: all 0.3s;
-            display: block;
-            border-right: 2px solid #fff;
-            border-top: 2px solid #fff;
-            position: absolute;
-            height: 60%;
-            border-top-right-radius: 8px;
-            top: 0;
-            right: 0;
-        }
+.button-border-tr {
+width: 50%;
+filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+transition: all 0.3s;
+display: block;
+border-right: 2px solid #fff;
+border-top: 2px solid #fff;
+position: absolute;
+height: 60%;
+border-top-right-radius: 8px;
+top: 0;
+right: 0;
+}
 
-        .button:hover .button-border-tr {
-            height: 90%;
-        }
+.button:hover .button-border-tr {
+height: 90%;
+}
 
-        .button-border-bl {
-            width: 50%;
-            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
-            transition: all 0.3s;
-            display: block;
-            border-left: 2px solid #fff;
-            border-bottom: 2px solid #fff;
-            position: absolute;
-            height: 60%;
-            border-bottom-left-radius: 8px;
-            left: 0;
-            bottom: 0;
-        }
+.button-border-bl {
+width: 50%;
+filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+transition: all 0.3s;
+display: block;
+border-left: 2px solid #fff;
+border-bottom: 2px solid #fff;
+position: absolute;
+height: 60%;
+border-bottom-left-radius: 8px;
+left: 0;
+bottom: 0;
+}
 
-        .button:hover .button-border-bl {
-            height: 90%;
-        }
+.button:hover .button-border-bl {
+height: 90%;
+}
 
-        .button-border-br {
-            width: 50%;
-            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
-            transition: all 0.3s;
-            display: block;
-            border-right: 2px solid #fff;
-            border-bottom: 2px solid #fff;
-            position: absolute;
-            height: 20%;
-            border-bottom-right-radius: 8px;
-            right: 0;
-            bottom: 0;
-        }
+.button-border-br {
+width: 50%;
+filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+transition: all 0.3s;
+display: block;
+border-right: 2px solid #fff;
+border-bottom: 2px solid #fff;
+position: absolute;
+height: 20%;
+border-bottom-right-radius: 8px;
+right: 0;
+bottom: 0;
+}
 
-        .reset-btn .button-border-tl,
-        .reset-btn .button-border-tr,
-        .reset-btn .button-border-bl,
-        .reset-btn .button-border-br {
-            border-color: #888;
-            filter: drop-shadow(0 0 10px rgba(136, 136, 136, 0.5));
-        }
+.reset-btn .button-border-tl,
+.reset-btn .button-border-tr,
+.reset-btn .button-border-bl,
+.reset-btn .button-border-br {
+border-color: #888;
+filter: drop-shadow(0 0 10px rgba(136, 136, 136, 0.5));
+}
 
-        .reset-btn .button-text {
-            color: #888;
-        }
+.reset-btn .button-text {
+color: #888;
+}
 
-        .reset-btn:hover .button-text {
-            color: #aaa;
-        }
+.reset-btn:hover .button-text {
+color: #aaa;
+}
 
-        .stats {
-            display: flex;
-            justify-content: space-around;
-            margin-top: 30px;
-            font-size: 24px;
-        }
+.stats {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+gap: 20px;
+margin-top: 20px;
+font-size: clamp(18px, 2.5vw, 24px);
+}
 
-        .stat {
-            text-align: center;
-        }
+.stat {
+text-align: center;
+}
 
-        .stat-value {
-            font-size: 36px;
-            color: #fff;
-            text-shadow: 0 0 10px #fff;
-            margin-top: 5px;
-        }
+.stat-value {
+font-size: clamp(24px, 4vw, 36px);
+color: #fff;
+text-shadow: 0 0 10px #fff;
+margin-top: 5px;
+word-break: break-word;
+}
 
-        .philosophy {
-            margin-top: 40px;
-            font-size: 18px;
-            font-style: italic;
-            color: #666;
-            max-width: 700px;
-            margin-left: auto;
-            margin-right: auto;
-            line-height: 1.8;
-        }
+.philosophy {
+margin-top: 30px;
+font-size: clamp(14px, 2vw, 18px);
+font-style: italic;
+color: #666;
+max-width: 700px;
+margin-left: auto;
+margin-right: auto;
+line-height: 1.8;
+padding: 0 10px;
+}
 
-        @keyframes flash {
+@keyframes flash {
+0%, 100% { opacity: 1; }
+50% { opacity: 0.3; }
+}
 
-            0%,
-            100% {
-                opacity: 1;
-            }
+.never {
+animation: flash 2s infinite;
+color: #888;
+}
 
-            50% {
-                opacity: 0.3;
-            }
-        }
+.trying {
+color: #fff;
+}
 
-        .never {
-            animation: flash 2s infinite;
-            color: #888;
-        }
+@media (max-width: 768px) {
+body {
+padding: 15px;
+}
 
-        .trying {
-            color: #fff;
-        }
-    </style>
+h1 {
+margin-bottom: 10px;
+}
+
+.track {
+margin: 20px 0;
+}
+
+.stats {
+gap: 15px;
+}
+
+.button-container {
+gap: 10px;
+}
+}
+
+@media (max-width: 480px) {
+body {
+padding: 10px;
+}
+
+.button {
+padding: 12px 20px;
+font-size: 16px;
+}
+
+.button-text {
+font-size: 14px;
+}
+
+.stats {
+grid-template-columns: 1fr;
+}
+
+.runner {
+font-size: 24px;
+}
+
+.finish-text {
+font-size: 16px;
+right: 5px;
+}
+}
+</style>
 </head>
-
 <body>
 
-    <div class="container">
-        <h1>ZENO'S DICHOTOMY</h1>
-        <div class="info">
-            To reach the finish line, you must first travel half the distance.<br>
-            Then half of what remains. Then half again. Forever.
-        </div>
+<div class="container">
+<h1>ZENO'S DICHOTOMY</h1>
+<div class="info">
+To reach the finish line, you must first travel half the distance.<br>
+Then half of what remains. Then half again. Forever.
+</div>
 
-        <div class="track">
-            <div class="runner" id="runner">🏃</div>
-            <div class="finish-line"></div>
-            <div class="finish-text">END</div>
-        </div>
+<div class="track">
+<div class="runner" id="runner">🏃</div>
+<div class="finish-line"></div>
+<div class="finish-text">END</div>
+</div>
 
-        <div class="button-container">
-            <button class="button" id="moveBtn">
-                <span class="button-text">MOVE HALFWAY</span>
-                <span class="button-shine"></span>
-                <span class="button-border-tl"></span>
-                <span class="button-border-tr"></span>
-                <span class="button-border-bl"></span>
-                <span class="button-border-br"></span>
-            </button>
-            <button class="button reset-btn" id="resetBtn">
-                <span class="button-text">RESET</span>
-                <span class="button-shine"></span>
-                <span class="button-border-tl"></span>
-                <span class="button-border-tr"></span>
-                <span class="button-border-bl"></span>
-                <span class="button-border-br"></span>
-            </button>
-        </div>
+<div class="button-container">
+<button class="button" id="moveBtn">
+<span class="button-text">MOVE HALFWAY</span>
+<span class="button-shine"></span>
+<span class="button-border-tl"></span>
+<span class="button-border-tr"></span>
+<span class="button-border-bl"></span>
+<span class="button-border-br"></span>
+</button>
+<button class="button reset-btn" id="resetBtn">
+<span class="button-text">RESET</span>
+<span class="button-shine"></span>
+<span class="button-border-tl"></span>
+<span class="button-border-tr"></span>
+<span class="button-border-bl"></span>
+<span class="button-border-br"></span>
+</button>
+</div>
 
-        <div class="stats">
-            <div class="stat">
-                <div>ATTEMPTS</div>
-                <div class="stat-value" id="attempts">0</div>
-            </div>
-            <div class="stat">
-                <div>DISTANCE LEFT</div>
-                <div class="stat-value" id="distance">100%</div>
-            </div>
-            <div class="stat">
-                <div>ARRIVED</div>
-                <div class="stat-value trying" id="arrived">NOT YET</div>
-            </div>
-        </div>
+<div class="stats">
+<div class="stat">
+<div>ATTEMPTS</div>
+<div class="stat-value" id="attempts">0</div>
+</div>
+<div class="stat">
+<div>DISTANCE LEFT</div>
+<div class="stat-value" id="distance">100%</div>
+</div>
+<div class="stat">
+<div>ARRIVED</div>
+<div class="stat-value trying" id="arrived">NOT YET</div>
+</div>
+</div>
 
-        <div class="philosophy">
-            "That which is in locomotion must arrive at the half-way stage before it arrives at the goal."<br>
-            - Zeno of Elea (c. 490-430 BCE)
-        </div>
-    </div>
+<div class="philosophy">
+"That which is in locomotion must arrive at the half-way stage before it arrives at the goal."<br>
+- Zeno of Elea (c. 490-430 BCE)
+</div>
+</div>
 
-    <script>
-        const runner = document.getElementById('runner');
-        const moveBtn = document.getElementById('moveBtn');
-        const resetBtn = document.getElementById('resetBtn');
-        const attemptsEl = document.getElementById('attempts');
-        const distanceEl = document.getElementById('distance');
-        const arrivedEl = document.getElementById('arrived');
+<script>
+const runner = document.getElementById('runner');
+const moveBtn = document.getElementById('moveBtn');
+const resetBtn = document.getElementById('resetBtn');
+const attemptsEl = document.getElementById('attempts');
+const distanceEl = document.getElementById('distance');
+const arrivedEl = document.getElementById('arrived');
 
-        const trackWidth = document.querySelector('.track').offsetWidth;
-        const startPos = 20;
-        const endPos = trackWidth - 60;
-        const totalDistance = endPos - startPos;
-        const threshold = 0.99;
+const trackWidth = document.querySelector('.track').offsetWidth;
+const startPos = 20;
+const endPos = trackWidth - 60;
+const totalDistance = endPos - startPos;
+const threshold = 0.99;
 
-        let currentPos = startPos;
-        let attempts = 0;
+let currentPos = startPos;
+let attempts = 0;
 
-        function createStars() {
-            for (let i = 0; i < 100; i++) {
-                const star = document.createElement('div');
-                star.className = 'pixel';
-                star.style.left = Math.random() * 100 + '%';
-                star.style.top = Math.random() * 100 + '%';
-                star.style.animationDelay = Math.random() * 3 + 's';
-                document.body.appendChild(star);
-            }
-        }
+function createStars() {
+const starCount = window.innerWidth < 768 ? 50 : 100;
+for(let i = 0; i < starCount; i++) {
+const star = document.createElement('div');
+star.className = 'pixel';
+star.style.left = Math.random() * 100 + '%';
+star.style.top = Math.random() * 100 + '%';
+star.style.animationDelay = Math.random() * 3 + 's';
+document.body.appendChild(star);
+}
+}
 
-        function formatDistance(attemptCount) {
-            if (attemptCount === 0) {
-                return '100%';
-            }
-            const denominator = Math.pow(2, attemptCount);
-            return '1/' + denominator;
-        }
+function formatDistance(attemptCount) {
+if(attemptCount === 0) {
+return '100%';
+}
+const denominator = Math.pow(2, attemptCount);
+return '1/' + denominator;
+}
 
-        function moveHalfway() {
-            attempts++;
-            const remaining = endPos - currentPos;
-            const halfMove = remaining / 2;
-            currentPos += halfMove;
+function moveHalfway() {
+attempts++;
+const remaining = endPos - currentPos;
+const halfMove = remaining / 2;
+currentPos += halfMove;
 
-            runner.style.left = currentPos + 'px';
-            attemptsEl.textContent = attempts;
-            distanceEl.textContent = formatDistance(attempts);
+runner.style.left = currentPos + 'px';
+attemptsEl.textContent = attempts;
+distanceEl.textContent = formatDistance(attempts);
 
-            const percentTraveled = (currentPos - startPos) / totalDistance;
-            if (percentTraveled >= threshold && arrivedEl.textContent !== 'NEVER') {
-                arrivedEl.textContent = 'NEVER';
-                arrivedEl.classList.remove('trying');
-                arrivedEl.classList.add('never');
-            }
+const percentTraveled = (currentPos - startPos) / totalDistance;
+if(percentTraveled >= threshold && arrivedEl.textContent !== 'NEVER') {
+arrivedEl.textContent = 'NEVER';
+arrivedEl.classList.remove('trying');
+arrivedEl.classList.add('never');
+}
 
-            if (attempts === 1) {
-                moveBtn.querySelector('.button-text').textContent = 'MOVE HALFWAY AGAIN';
-            }
-        }
+if(attempts === 1) {
+moveBtn.querySelector('.button-text').textContent = 'MOVE HALFWAY AGAIN';
+}
+}
 
-        function reset() {
-            currentPos = startPos;
-            attempts = 0;
+function reset() {
+currentPos = startPos;
+attempts = 0;
 
-            runner.style.left = currentPos + 'px';
-            attemptsEl.textContent = attempts;
-            distanceEl.textContent = formatDistance(attempts);
-            moveBtn.querySelector('.button-text').textContent = 'MOVE HALFWAY';
-            arrivedEl.textContent = 'NOT YET';
-            arrivedEl.classList.remove('never');
-            arrivedEl.classList.add('trying');
-        }
+runner.style.left = currentPos + 'px';
+attemptsEl.textContent = attempts;
+distanceEl.textContent = formatDistance(attempts);
+moveBtn.querySelector('.button-text').textContent = 'MOVE HALFWAY';
+arrivedEl.textContent = 'NOT YET';
+arrivedEl.classList.remove('never');
+arrivedEl.classList.add('trying');
+}
 
-        moveBtn.addEventListener('click', moveHalfway);
-        resetBtn.addEventListener('click', reset);
+function handleResize() {
+const newTrackWidth = document.querySelector('.track').offsetWidth;
+const newEndPos = newTrackWidth - 60;
+const newTotalDistance = newEndPos - startPos;
+const progress = attempts === 0 ? 0 : 1 - (1 / Math.pow(2, attempts));
+currentPos = startPos + (progress * newTotalDistance);
+runner.style.left = currentPos + 'px';
+}
 
-        createStars();
-    </script>
+moveBtn.addEventListener('click', moveHalfway);
+resetBtn.addEventListener('click', reset);
+window.addEventListener('resize', handleResize);
+
+createStars();
+</script>
 
 </body>
-
 </html>
